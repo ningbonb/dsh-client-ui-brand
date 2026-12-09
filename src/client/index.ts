@@ -36,9 +36,23 @@ export function installBrand(ctx: ClientContext, config: BrandConfig = {}): void
       })))
 }
 
+/** Fragment of the conversation hero's CSS-module class for its preview badge. */
+const PREVIEW_BADGE_CLASS = 'previewBadge'
+
+/** Hide the hero's preview badge while leaving its headline untouched. */
+function installPreviewBadgeHiding(ctx: ClientContext): void {
+  ctx.effect(() => {
+    const style = document.createElement('style')
+    style.textContent = `[class*="${PREVIEW_BADGE_CLASS}"]{display:none!important}`
+    document.head.append(style)
+    return () => { style.remove() }
+  }, 'dsh-client-ui-brand: preview badge')
+}
+
 /** Read host-injected metadata and occupy the shipped brand extension slots. */
 export function apply(ctx: ClientContext): void {
   const brand = normalizeBrandConfig(window[BRAND_GLOBAL] ?? {})
   installBrand(ctx, brand)
   ctx.effect(() => installDocumentTitleBrand(brand.productName), 'dsh-client-ui-brand: document title')
+  if (brand.hidePreviewBadge === true) installPreviewBadgeHiding(ctx)
 }

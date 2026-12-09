@@ -51,6 +51,8 @@ export interface Config {
    * Signing in from Settings remains available.
    */
   hideOnboarding?: boolean
+  /** Hide the preview badge beside the blank-session hero headline. */
+  hidePreviewBadge?: boolean
 }
 
 /** Immutable, browser-safe configuration injected into the initial document. */
@@ -59,6 +61,8 @@ export interface BrandBootConfig {
   logoHref?: string
   faviconHref?: string
   logoAlt: string
+  /** Hide the preview badge beside the conversation hero headline. */
+  hidePreviewBadge?: boolean
 }
 
 /** Browser manifest generated for a configured logo. */
@@ -104,6 +108,7 @@ export async function prepareBrand(config: Config): Promise<PreparedBrand> {
   const base = {
     productName,
     logoAlt,
+    ...(config.hidePreviewBadge === true ? { hidePreviewBadge: true } : {}),
   }
 
   if (logoUrl !== undefined && logoUrl.length === 0) {

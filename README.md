@@ -65,6 +65,7 @@ when overriding the defaults:
 | `logoPath` | Not set | Absolute path to one local image served by DSH for the logo, favicon, and PWA icon. |
 | `logoAlt` | `productName` | Accessible logo text. |
 | `hideOnboarding` | `false` | Hide the automatic first-run "Get started" sign-in/API-key dialog. Signing in from Settings remains available. |
+| `hidePreviewBadge` | `false` | Hide the "Preview" badge beside the blank-session headline. |
 
 Configure either `logoUrl` or `logoPath`, not both.
 

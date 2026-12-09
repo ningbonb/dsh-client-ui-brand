@@ -6,6 +6,8 @@ export interface BrandConfig {
   logoHref?: string
   /** Accessible text for the product mark. */
   logoAlt?: string
+  /** Hide the preview badge beside the conversation hero headline. */
+  hidePreviewBadge?: boolean
 }
 
 /** Default product identity when the deployment did not provide an explicit name. */
@@ -19,5 +21,6 @@ export function normalizeBrandConfig(config: BrandConfig): Required<Pick<BrandCo
     productName,
     ...(logoHref === undefined || logoHref.length === 0 ? {} : { logoHref }),
     logoAlt: config.logoAlt?.trim() || productName,
+    ...(config.hidePreviewBadge === true ? { hidePreviewBadge: true } : {}),
   }
 }

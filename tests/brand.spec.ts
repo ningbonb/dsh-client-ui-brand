@@ -131,6 +131,15 @@ describe('brand host configuration', () => {
     expect(document).toContain('/manifest.webmanifest')
   })
 
+  it('hides the hero preview badge when configured', async () => {
+    const result = await prepareBrand({ productName: 'Acme Agent', hidePreviewBadge: true })
+    expect(result.boot).toEqual({
+      productName: 'Acme Agent',
+      logoAlt: 'Acme Agent',
+      hidePreviewBadge: true,
+    })
+  })
+
   it('hides the automatic first-run credential dialog when configured', async () => {
     const rows = await injectedRows({ hideOnboarding: true })
     expect(rows).toContainEqual({ kind: 'script', placement: 'body', text: HIDE_ONBOARDING_SCRIPT })
