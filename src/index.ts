@@ -14,7 +14,7 @@ export const LOCAL_LOGO_ROUTE = '/plugins/dsh-client-ui-brand/brand-logo'
 export const SQUARE_LOGO_ROUTE = '/plugins/dsh-client-ui-brand/brand-mark.svg'
 
 /** Versioned square image URL that forces browsers to discard prior favicon failures. */
-export const FAVICON_LOGO_ROUTE = `${SQUARE_LOGO_ROUTE}?v=0.2.0`
+export const FAVICON_LOGO_ROUTE = `${SQUARE_LOGO_ROUTE}?v=0.2.1`
 
 /** Fixed path that exposes the manifest generated from the configured brand. */
 export const BRAND_MANIFEST_ROUTE = '/plugins/dsh-client-ui-brand/manifest.webmanifest'
@@ -293,12 +293,14 @@ export function renderBrandIndex(html: string, boot: BrandBootConfig, manifest: 
   )
   if (boot.faviconHref !== undefined) {
     const contentType = contentTypeForUrl(boot.faviconHref)
-    rendered = replaceRequired(
-      rendered,
-      /<link\b(?=[^>]*\brel\s*=\s*["']icon["'])[^>]*>/i,
-      `<link rel="icon" href="${escapeHtml(boot.faviconHref)}"${contentType === undefined ? '' : ` type="${contentType}"`}>`,
-      'favicon',
-    )
+    const icon = `<link rel="icon" href="${escapeHtml(boot.faviconHref)}"${contentType === undefined ? '' : ` type="${contentType}"`}>`
+    // The Web Shell ships dark- and light-scheme icon links; replace every one
+    // so neither color scheme keeps the stock icon.
+    const icons = /<link\b(?=[^>]*\brel\s*=\s*["']icon["'])[^>]*>/gi
+    if (!icons.test(rendered)) {
+      throw new Error('dsh-client-ui-brand: Web Shell has no favicon element to brand')
+    }
+    rendered = rendered.replace(icons, () => icon)
   }
   if (manifest !== undefined) {
     rendered = replaceRequired(
