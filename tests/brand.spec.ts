@@ -140,6 +140,16 @@ describe('brand host configuration', () => {
     })
   })
 
+  it('carries the account-menu and DeepSeek hiding flags', async () => {
+    const result = await prepareBrand({ hideSignInAndFeedback: true, hideDeepSeekProvider: true })
+    expect(result.boot).toEqual({
+      productName: 'Brand New Agent',
+      logoAlt: 'Brand New Agent',
+      hideSignInAndFeedback: true,
+      hideDeepSeekProvider: true,
+    })
+  })
+
   it('hides the automatic first-run credential dialog when configured', async () => {
     const rows = await injectedRows({ hideOnboarding: true })
     expect(rows).toContainEqual({ kind: 'script', placement: 'body', text: HIDE_ONBOARDING_SCRIPT })

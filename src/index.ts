@@ -53,6 +53,10 @@ export interface Config {
   hideOnboarding?: boolean
   /** Hide the preview badge beside the blank-session hero headline. */
   hidePreviewBadge?: boolean
+  /** Hide the sign-in and feedback rows in the account "More" menu. */
+  hideSignInAndFeedback?: boolean
+  /** Hide the built-in DeepSeek provider card in Settings → Models. */
+  hideDeepSeekProvider?: boolean
 }
 
 /** Immutable, browser-safe configuration injected into the initial document. */
@@ -63,6 +67,10 @@ export interface BrandBootConfig {
   logoAlt: string
   /** Hide the preview badge beside the conversation hero headline. */
   hidePreviewBadge?: boolean
+  /** Hide the sign-in and feedback rows in the account "More" menu. */
+  hideSignInAndFeedback?: boolean
+  /** Hide the built-in DeepSeek provider card in Settings → Models. */
+  hideDeepSeekProvider?: boolean
 }
 
 /** Browser manifest generated for a configured logo. */
@@ -109,6 +117,8 @@ export async function prepareBrand(config: Config): Promise<PreparedBrand> {
     productName,
     logoAlt,
     ...(config.hidePreviewBadge === true ? { hidePreviewBadge: true } : {}),
+    ...(config.hideSignInAndFeedback === true ? { hideSignInAndFeedback: true } : {}),
+    ...(config.hideDeepSeekProvider === true ? { hideDeepSeekProvider: true } : {}),
   }
 
   if (logoUrl !== undefined && logoUrl.length === 0) {

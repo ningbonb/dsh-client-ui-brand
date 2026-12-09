@@ -66,6 +66,8 @@ when overriding the defaults:
 | `logoAlt` | `productName` | Accessible logo text. |
 | `hideOnboarding` | `false` | Hide the automatic first-run "Get started" sign-in/API-key dialog. Signing in from Settings remains available. |
 | `hidePreviewBadge` | `false` | Hide the "Preview" badge beside the blank-session headline. |
+| `hideSignInAndFeedback` | `false` | Hide the sign-in and feedback rows in the account "More" menu. |
+| `hideDeepSeekProvider` | `false` | Hide the built-in DeepSeek provider card in Settings → Models, leaving only "Add model provider". |
 
 Configure either `logoUrl` or `logoPath`, not both.
 

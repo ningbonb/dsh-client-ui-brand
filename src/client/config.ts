@@ -8,6 +8,10 @@ export interface BrandConfig {
   logoAlt?: string
   /** Hide the preview badge beside the conversation hero headline. */
   hidePreviewBadge?: boolean
+  /** Hide the sign-in and feedback rows in the account "More" menu. */
+  hideSignInAndFeedback?: boolean
+  /** Hide the built-in DeepSeek provider card in Settings → Models. */
+  hideDeepSeekProvider?: boolean
 }
 
 /** Default product identity when the deployment did not provide an explicit name. */
@@ -22,5 +26,7 @@ export function normalizeBrandConfig(config: BrandConfig): Required<Pick<BrandCo
     ...(logoHref === undefined || logoHref.length === 0 ? {} : { logoHref }),
     logoAlt: config.logoAlt?.trim() || productName,
     ...(config.hidePreviewBadge === true ? { hidePreviewBadge: true } : {}),
+    ...(config.hideSignInAndFeedback === true ? { hideSignInAndFeedback: true } : {}),
+    ...(config.hideDeepSeekProvider === true ? { hideDeepSeekProvider: true } : {}),
   }
 }
