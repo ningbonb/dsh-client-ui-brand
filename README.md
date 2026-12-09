@@ -64,6 +64,7 @@ when overriding the defaults:
 | `logoUrl` | Not set | HTTPS URL, same-origin absolute path, or `data:image/...` URL for the logo, favicon, and PWA icon. |
 | `logoPath` | Not set | Absolute path to one local image served by DSH for the logo, favicon, and PWA icon. |
 | `logoAlt` | `productName` | Accessible logo text. |
+| `hideOnboarding` | `false` | Hide the automatic first-run "Get started" sign-in/API-key dialog. Signing in from Settings remains available. |
 
 Configure either `logoUrl` or `logoPath`, not both.
 

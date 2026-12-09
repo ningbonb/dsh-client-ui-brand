@@ -19,6 +19,14 @@ export const FAVICON_LOGO_ROUTE = `${SQUARE_LOGO_ROUTE}?v=0.2.1`
 /** Fixed path that exposes the manifest generated from the configured brand. */
 export const BRAND_MANIFEST_ROUTE = '/plugins/dsh-client-ui-brand/manifest.webmanifest'
 
+/**
+ * Browser boot override that turns off the automatic first-run credential
+ * dialog. It is emitted as a body script, so it runs after the head-resident
+ * onboarding global is assigned and before the deferred client entry applies.
+ */
+export const HIDE_ONBOARDING_SCRIPT =
+  'globalThis["__DSH_MODELS_ONBOARDING__"] = {"credentialOnboarding":false}'
+
 const MIME_BY_EXTENSION: Readonly<Record<string, string>> = {
   '.gif': 'image/gif',
   '.jpeg': 'image/jpeg',
@@ -38,6 +46,11 @@ export interface Config {
   logoPath?: string
   /** Accessible text for the product mark; defaults to productName. */
   logoAlt?: string
+  /**
+   * Hide the automatic first-run sign-in/API-key dialog.
+   * Signing in from Settings remains available.
+   */
+  hideOnboarding?: boolean
 }
 
 /** Immutable, browser-safe configuration injected into the initial document. */
@@ -322,6 +335,9 @@ export async function apply(ctx: Context, config: Config = {}): Promise<void> {
 
   ctx.on('webserver/index-inject', (table) => {
     table.push({ kind: 'global', name: BRAND_GLOBAL, value: boot })
+    if (config.hideOnboarding === true) {
+      table.push({ kind: 'script', placement: 'body', text: HIDE_ONBOARDING_SCRIPT })
+    }
   })
 
   ctx.effect(

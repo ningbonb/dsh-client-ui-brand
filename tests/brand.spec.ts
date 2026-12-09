@@ -2,7 +2,7 @@ import { mkdtemp, symlink, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { describe, expect, it, vi } from 'vitest'
-import { BRAND_MANIFEST_ROUTE, FAVICON_LOGO_ROUTE, LOCAL_LOGO_ROUTE, SQUARE_LOGO_ROUTE, prepareBrand, renderBrandIndex, renderSquareLogo } from '../src/index.ts'
+import { BRAND_MANIFEST_ROUTE, FAVICON_LOGO_ROUTE, HIDE_ONBOARDING_SCRIPT, LOCAL_LOGO_ROUTE, SQUARE_LOGO_ROUTE, apply, prepareBrand, renderBrandIndex, renderSquareLogo, type Config } from '../src/index.ts'
 import { brandDocumentTitle } from '../src/client/title.ts'
 
 describe('brand host configuration', () => {
@@ -130,4 +130,35 @@ describe('brand host configuration', () => {
     expect(document).toContain('/favicon.svg')
     expect(document).toContain('/manifest.webmanifest')
   })
+
+  it('hides the automatic first-run credential dialog when configured', async () => {
+    const rows = await injectedRows({ hideOnboarding: true })
+    expect(rows).toContainEqual({ kind: 'script', placement: 'body', text: HIDE_ONBOARDING_SCRIPT })
+  })
+
+  it('leaves first-run onboarding untouched by default', async () => {
+    const rows = await injectedRows({})
+    expect(rows.some(row => row.kind === 'script')).toBe(false)
+  })
 })
+
+/** Collect the index rows a Web Shell would receive for one brand configuration. */
+async function injectedRows(config: Config): Promise<Array<{ kind: string }>> {
+  let listener: ((table: Array<{ kind: string }>) => void) | undefined
+  const ctx = {
+    on(event: string, callback: (table: Array<{ kind: string }>) => void) {
+      if (event === 'webserver/index-inject') listener = callback
+    },
+    effect(setup: () => () => void) {
+      setup()
+    },
+    webServer: {
+      tapIndex: () => () => {},
+      register: () => () => {},
+    },
+  }
+  await apply(ctx as never, config)
+  const table: Array<{ kind: string }> = []
+  listener?.(table)
+  return table
+}

@@ -1,6 +1,6 @@
 {
   "name": "dsh-client-ui-brand",
-  "version": "0.2.1",
+  "version": "0.3.0",
   "description": "Non-invasive product name and logo branding for DeepSeek Harness Web",
   "type": "module",
   "license": "MIT",
