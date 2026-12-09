@@ -53,6 +53,10 @@ $DSH_HOME/profiles/web/cordis.patch.yml
 | `logoUrl` | 未设置 | 用于产品图标、favicon 和 PWA 图标的 HTTPS URL、同源绝对路径或 `data:image/...` URL。 |
 | `logoPath` | 未设置 | 由 DSH 提供、用于产品图标、favicon 和 PWA 图标的本地图像绝对路径。 |
 | `logoAlt` | `productName` | 图标无障碍文本。 |
+| `hideOnboarding` | `false` | 隐藏首次进入时自动弹出的“开始使用”登录 / API Key 弹窗；仍可从设置中登录或添加 API Key。 |
+| `hidePreviewBadge` | `false` | 隐藏对话首页标语旁的“预览版”徽标。 |
+| `hideSignInAndFeedback` | `false` | 隐藏账号“更多”菜单中的“登录”和“意见反馈”。 |
+| `hideDeepSeekProvider` | `false` | 隐藏设置 → 模型中的内置 DeepSeek 供应商卡片，仅保留“添加模型提供商”。 |
 
 `logoUrl` 和 `logoPath` 只能配置其中一个。
 

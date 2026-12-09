@@ -14,10 +14,18 @@ export const LOCAL_LOGO_ROUTE = '/plugins/dsh-client-ui-brand/brand-logo'
 export const SQUARE_LOGO_ROUTE = '/plugins/dsh-client-ui-brand/brand-mark.svg'
 
 /** Versioned square image URL that forces browsers to discard prior favicon failures. */
-export const FAVICON_LOGO_ROUTE = `${SQUARE_LOGO_ROUTE}?v=0.1.11`
+export const FAVICON_LOGO_ROUTE = `${SQUARE_LOGO_ROUTE}?v=0.2.1`
 
 /** Fixed path that exposes the manifest generated from the configured brand. */
 export const BRAND_MANIFEST_ROUTE = '/plugins/dsh-client-ui-brand/manifest.webmanifest'
+
+/**
+ * Browser boot override that turns off the automatic first-run credential
+ * dialog. It is emitted as a body script, so it runs after the head-resident
+ * onboarding global is assigned and before the deferred client entry applies.
+ */
+export const HIDE_ONBOARDING_SCRIPT =
+  'globalThis["__DSH_MODELS_ONBOARDING__"] = {"credentialOnboarding":false}'
 
 const MIME_BY_EXTENSION: Readonly<Record<string, string>> = {
   '.gif': 'image/gif',
@@ -38,6 +46,17 @@ export interface Config {
   logoPath?: string
   /** Accessible text for the product mark; defaults to productName. */
   logoAlt?: string
+  /**
+   * Hide the automatic first-run sign-in/API-key dialog.
+   * Signing in from Settings remains available.
+   */
+  hideOnboarding?: boolean
+  /** Hide the preview badge beside the blank-session hero headline. */
+  hidePreviewBadge?: boolean
+  /** Hide the sign-in and feedback rows in the account "More" menu. */
+  hideSignInAndFeedback?: boolean
+  /** Hide the built-in DeepSeek provider card in Settings → Models. */
+  hideDeepSeekProvider?: boolean
 }
 
 /** Immutable, browser-safe configuration injected into the initial document. */
@@ -46,6 +65,12 @@ export interface BrandBootConfig {
   logoHref?: string
   faviconHref?: string
   logoAlt: string
+  /** Hide the preview badge beside the conversation hero headline. */
+  hidePreviewBadge?: boolean
+  /** Hide the sign-in and feedback rows in the account "More" menu. */
+  hideSignInAndFeedback?: boolean
+  /** Hide the built-in DeepSeek provider card in Settings → Models. */
+  hideDeepSeekProvider?: boolean
 }
 
 /** Browser manifest generated for a configured logo. */
@@ -91,6 +116,9 @@ export async function prepareBrand(config: Config): Promise<PreparedBrand> {
   const base = {
     productName,
     logoAlt,
+    ...(config.hidePreviewBadge === true ? { hidePreviewBadge: true } : {}),
+    ...(config.hideSignInAndFeedback === true ? { hideSignInAndFeedback: true } : {}),
+    ...(config.hideDeepSeekProvider === true ? { hideDeepSeekProvider: true } : {}),
   }
 
   if (logoUrl !== undefined && logoUrl.length === 0) {
@@ -293,12 +321,14 @@ export function renderBrandIndex(html: string, boot: BrandBootConfig, manifest: 
   )
   if (boot.faviconHref !== undefined) {
     const contentType = contentTypeForUrl(boot.faviconHref)
-    rendered = replaceRequired(
-      rendered,
-      /<link\b(?=[^>]*\brel\s*=\s*["']icon["'])[^>]*>/i,
-      `<link rel="icon" href="${escapeHtml(boot.faviconHref)}"${contentType === undefined ? '' : ` type="${contentType}"`}>`,
-      'favicon',
-    )
+    const icon = `<link rel="icon" href="${escapeHtml(boot.faviconHref)}"${contentType === undefined ? '' : ` type="${contentType}"`}>`
+    // The Web Shell ships dark- and light-scheme icon links; replace every one
+    // so neither color scheme keeps the stock icon.
+    const icons = /<link\b(?=[^>]*\brel\s*=\s*["']icon["'])[^>]*>/gi
+    if (!icons.test(rendered)) {
+      throw new Error('dsh-client-ui-brand: Web Shell has no favicon element to brand')
+    }
+    rendered = rendered.replace(icons, () => icon)
   }
   if (manifest !== undefined) {
     rendered = replaceRequired(
@@ -320,6 +350,9 @@ export async function apply(ctx: Context, config: Config = {}): Promise<void> {
 
   ctx.on('webserver/index-inject', (table) => {
     table.push({ kind: 'global', name: BRAND_GLOBAL, value: boot })
+    if (config.hideOnboarding === true) {
+      table.push({ kind: 'script', placement: 'body', text: HIDE_ONBOARDING_SCRIPT })
+    }
   })
 
   ctx.effect(
